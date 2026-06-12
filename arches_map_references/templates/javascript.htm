@@ -1,0 +1,22 @@
+{% extends "javascript.htm" %}
+
+{% load static %}
+{% load l10n %}
+{% load i18n %}
+
+{% block arches_translations %}
+{{ block.super }}
+<div
+    class='arches-translations'
+    grid-reference-type='{% trans "Grid reference type" as gridReferenceType %} "{{ gridReferenceType|escapejs }}"'
+    select-a-grid-reference-type='{% trans "Select a grid reference type" as selectAGridReferenceType %} "{{ selectAGridReferenceType|escapejs }}"'
+    map-reference-placeholder='{% trans "Enter the centre point map reference of the resource." as mapReferencePlaceholder %} "{{ mapReferencePlaceholder| escapejs}}"'
+    coordinate-format='{% trans "Coordinate Format" as coordinateFormat %} "{{ coordinateFormat| escapejs}}"'
+    select-input-coordinate-format-from-drop-down-list='{% trans "Select input coordinate format from drop down list:" as selectInputCoordinateFormatFromDropDownList %} "{{ selectInputCoordinateFormatFromDropDownList| escapejs}}"'
+    central-point-coordinate='{% trans "Central Point Coordinate" as centralPointCoordinate %} "{{ centralPointCoordinate| escapejs}}"'
+    enter-central-coordinate='{% trans "Enter the central coordinate of the record in either of the following formats:" as enterCentralCoordinate %} "{{ enterCentralCoordinate| escapejs}}"'
+    alphanumeric-bng='{% trans "Alphanumeric BNG" as alphanumericBng %} "{{ alphanumericBng| escapejs}}"'
+    absolute-bng='{% trans "Absolute BNG" as absoluteBng %} "{{ absoluteBng| escapejs}}"'
+    long-lat-label='{% trans "Long/Lat" as longLatLabel %} "{{ longLatLabel| escapejs}}"'
+></div>
+{% endblock arches_translations %}

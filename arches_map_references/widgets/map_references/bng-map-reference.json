@@ -1,0 +1,10 @@
+{
+    "widgetid": "bcae8e90-09f7-4ae3-906b-7c7bb71a6ddf",
+    "name": "bng-map-reference",
+    "component": "views/components/widgets/map_references/bng-map-reference",
+    "defaultconfig": {
+        "placeholder": "mapReferencePlaceholder"
+    },
+    "helptext": null,
+    "datatype": "map-reference"
+}

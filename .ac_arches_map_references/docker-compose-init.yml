@@ -1,0 +1,23 @@
+
+services:
+    arches-map-references-34f12:
+      container_name: arches-map-references-34f12
+      image: he/arches_map_references-34f12:base
+      build:
+        args:
+          - "PROJ_NAME=arches_map_references"
+          - "PROJ_REPO_NAME=arches-map-references"
+          - "DOCKER_PATH=./arches-map-references/.ac_arches_map_references/docker"
+        context: ../..
+        dockerfile: ./arches-map-references/.ac_arches_map_references/Dockerfile
+        target: base
+      command: create_project
+      volumes:
+        - ../..:/web_root
+      env_file:
+        - ./docker/env_file.env
+      ports:
+        - 8002:8000
+        - 5678:5678
+      stdin_open: true
+      tty: true

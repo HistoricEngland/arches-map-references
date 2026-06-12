@@ -1,0 +1,102 @@
+
+services:
+    nginx-arches-map-references-34f12:
+      container_name: nginx-arches-map-references-34f12
+      image: nginx:latest
+      ports:
+        - "8080:80"
+      volumes:
+        - ./docker/nginx-config/default.conf:/etc/nginx/conf.d/default.conf
+      networks:
+        - arches-map-references-34f12-network
+
+    db-arches-map-references-34f12:
+      container_name: db-arches-map-references-34f12
+      image: postgis/postgis:14-3.2
+      volumes:
+        - ../../arches_map_references-postgres-data:/var/lib/postgresql/data
+        - ../../arches_map_references-postgres-log:/var/log/postgresql
+        - ./docker/init-unix.sql:/docker-entrypoint-initdb.d/init.sql # to set up the DB template
+      ports:
+        - '5433:5432'
+      env_file: 
+        - ./docker/env_file.env
+      networks:
+        - arches-map-references-34f12-network
+
+    elastic-bindmount-init-arches-map-references-34f12:
+      image: alpine
+      container_name: elastic-bindmount-init-arches-map-references-34f12
+      restart: "no"
+      entrypoint: |
+        /bin/sh -c "chown 1000:1000 /esBindMount"
+      volumes:
+        - ../../arches_map_references-elasticsearch-data:/esBindMount
+
+
+    elasticsearch-arches-map-references-34f12:
+      container_name: elasticsearch-arches-map-references-34f12
+      image: elasticsearch:8.5.0
+      volumes:
+        #- ../../elasticsearch_data_arches_map_references:/usr/share/elasticsearch/data
+        - ../../arches_map_references-elasticsearch-data:/usr/share/elasticsearch/data
+      ports:
+        - "9201:9200"
+        - "9301:9300"
+      env_file: 
+        - ./docker/env_file.env
+      networks:
+        - arches-map-references-34f12-network
+      depends_on:
+        - elastic-bindmount-init-arches-map-references-34f12
+
+    rabbitmq-arches-map-references-34f12:
+      container_name: rabbitmq-arches-map-references-34f12
+      image: rabbitmq:3.8-management
+      hostname: my-rabbit
+      volumes:
+        - rabbitmq-data-34f12:/var/lib/rabbitmq/mnesia/rabbit@my-rabbit
+        - rabbitmq-logs-34f12:/var/log/rabbitmq/log
+      ports:
+        - 5673:5672
+        - 15673:15672
+      networks:
+        - arches-map-references-34f12-network
+
+    #pg-feat-arches-map-references:
+    #  container_name: pg-feat-arches-map-references
+    #  image: pramsey/pg_featureserv
+    #  volumes:
+    #    - ../../pg_featureserv_config_arches_map_references:/config
+    #  environment:
+    #    - DATABASE_URL=postgresql://arches_spatial_views:arches_spatial_views@db-arches-map-references:5432/arches_map_references
+    #  ports:
+    #    - 9000:9000
+    #  networks:
+    #    - arches-map-references-network
+    #  depends_on:
+    #    - db-arches-map-references
+    
+    #pg-tile-arches-map-references:
+    #  container_name: pg-tile-arches-map-references
+    #  image: pramsey/pg_tileserv
+    #  volumes:
+    #    - ../../pg_tileserv_config_arches_map_references:/config
+    #  environment:
+    #    - DATABASE_URL=postgresql://arches_spatial_views:arches_spatial_views@db-arches-map-references:5432/arches_map_references
+    #  ports:
+    #    - 7800:7800
+    #  networks:
+    #    - arches-map-references-network
+    #  depends_on:
+    #    - db-arches-map-references
+
+
+networks:
+  arches-map-references-34f12-network:
+    name: arches-map-references-34f12-network
+    driver: bridge
+
+volumes:
+    rabbitmq-logs-34f12:
+    rabbitmq-data-34f12:

@@ -1,0 +1,10 @@
+{
+    "widgetid": "8ae3a00a-ab48-4a3d-b43a-2c349637a845",
+    "name": "basic-map-reference",
+    "component": "views/components/widgets/basic-map-reference",
+    "defaultconfig": {
+        "placeholder": "mapReferencePlaceholder"
+    },
+    "helptext": null,
+    "datatype": "map-reference"
+}

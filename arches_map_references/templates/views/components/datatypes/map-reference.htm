@@ -1,0 +1,22 @@
+{% load i18n %}
+{% load template_tags %}
+
+<!-- ko ifnot: $data.search -->
+<div class="control-label">
+	<span data-bind="text: $root.translations.gridReferenceType"></span>
+</div>
+<div class="col-xs-12 pad-no crud-widget-container">
+	<select data-bind="
+		attr: {'data-label': $root.translations.gridReferenceType},
+		select2Query: {
+			select2Config: {
+				value: gridReferenceName,
+				data: gridReferenceOptions,
+				allowClear: true,
+				minimumResultsForSearch: -1,
+				placeholder: $root.translations.selectAGridReferenceType
+		}}">
+	</select>
+</div>
+<!-- /ko -->
+

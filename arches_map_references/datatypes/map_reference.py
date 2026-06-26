@@ -10,65 +10,7 @@ import logging
 import os
 
 
-BASIC_GRID_REFERENCE_OPTION = {
-    "id": "basic_map_reference",
-    "text": "Basic map reference",
-}
-
-BNG_GRID_REFERENCE_OPTION = {
-    "id": "bng_map_reference",
-    "text": "BNG map reference",
-}
-
-def get_available_grid_references():
-    """Dynamically discover GRID_REFERENCE_OPTION from sibling datatype modules.
-
-    This scans source files instead of importing modules to avoid circular imports
-    during datatype registration/update.
-    """
-    options = [BASIC_GRID_REFERENCE_OPTION]
-    option_ids = {BASIC_GRID_REFERENCE_OPTION["id"]}
-    map_references_dir = os.path.join(os.path.dirname(__file__), "map_references")
-
-    if not os.path.isdir(map_references_dir):
-        return options
-
-    for filename in sorted(os.listdir(map_references_dir)):
-        if not filename.endswith(".py") or filename == "__init__.py":
-            continue
-
-        filepath = os.path.join(map_references_dir, filename)
-        try:
-            with open(filepath, "r", encoding="utf-8") as f:
-                module_ast = ast.parse(f.read(), filename=filename)
-        except Exception:
-            continue
-
-        discovered_option = None
-        for node in module_ast.body:
-            if isinstance(node, ast.Assign):
-                for target in node.targets:
-                    if isinstance(target, ast.Name) and target.id == "GRID_REFERENCE_OPTION":
-                        try:
-                            discovered_option = ast.literal_eval(node.value)
-                        except Exception:
-                            discovered_option = None
-                        break
-            if discovered_option is not None:
-                break
-
-        if (
-            isinstance(discovered_option, dict)
-            and discovered_option.get("id")
-            and discovered_option.get("id") not in option_ids
-        ):
-            options.append(discovered_option)
-            option_ids.add(discovered_option["id"])
-
-    return options
-
-
-AVAILABLE_GRID_REFERENCES = get_available_grid_references()
+AVAILABLE_GRID_REFERENCES = settings.GRID_REFERENCE_OPTIONS
 
 map_reference_widget = Widget.objects.get(name="basic-map-reference")
 
@@ -94,6 +36,45 @@ class MapReferenceDataType(NonLocalizedStringDataType):
     def __init__(self, *args, **kwargs):
         super(MapReferenceDataType, self).__init__(*args, **kwargs)
         self.details = details
+
+    def get_widget_id_for_grid_reference(self, grid_reference_name):
+        """
+        Get the widget ID for a given grid reference name.
+        
+        Maps from grid_reference_name (e.g., 'basic_map_reference', 'bng_map_reference')
+        to the corresponding widget ID in the database.
+        
+        Args:
+            grid_reference_name: The grid reference identifier
+        
+        Returns:
+            The widget ID string for the corresponding widget, or default widget ID if not found
+        """
+        if not grid_reference_name:
+            return map_reference_widget.id
+        
+        # Normalize the grid_reference_name
+        normalized_name = (grid_reference_name or '').strip().lower()
+        
+        # Find the matching grid reference option
+        grid_refs = AVAILABLE_GRID_REFERENCES or []
+        matching_option = None
+        for option in grid_refs:
+            if (option.get('id') or '').strip().lower() == normalized_name:
+                matching_option = option
+                break
+        
+        if not matching_option:
+            return map_reference_widget.id
+        
+        # Convert option id to widget name (basic_map_reference -> basic-map-reference)
+        widget_name = normalized_name.replace('_', '-')
+        
+        try:
+            widget = Widget.objects.get(name=widget_name)
+            return widget.id
+        except Widget.DoesNotExist:
+            return map_reference_widget.id
 
     def validate(self, value, *args, **kwargs):
         return super(MapReferenceDataType, self).validate(value, *args, **kwargs)

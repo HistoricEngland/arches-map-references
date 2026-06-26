@@ -13,6 +13,11 @@ try:
 except ImportError:
     pass
 
+try:
+    from arches_map_references.settings_utils import *
+except ImportError:
+    pass
+
 APP_NAME = "arches_map_references"
 APP_VERSION = semantic_version.Version(major=0, minor=0, patch=0)
 APP_ROOT = os.path.dirname(os.path.abspath(inspect.getfile(inspect.currentframe())))
@@ -29,6 +34,15 @@ ETL_MODULE_LOCATIONS.append("arches_map_references.etl_modules")
 SEARCH_COMPONENT_LOCATIONS.append("arches_map_references.search_components")
 
 LOCALE_PATHS.insert(0, os.path.join(APP_ROOT, "locale"))
+
+GRID_REFERENCE_OPTIONS = [
+    {
+        "id": "basic_map_reference",
+        "text": "Basic map reference",
+    }
+]
+
+GRID_REFERENCE_OPTIONS.extend(get_grid_reference_options())
 
 FILE_TYPE_CHECKING = "lenient"
 FILE_TYPES = [

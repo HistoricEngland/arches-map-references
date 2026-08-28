@@ -110,31 +110,16 @@ class BNGMapReferenceDataType(MapReferenceDataType):
         number_element = value[2:]
 
         length_of_number_element = len(number_element)
-        twelve_figure_value = first_two_characters[0] + number_element[0:length_of_number_element//2] + first_two_characters[1] + number_element[length_of_number_element//2:]
+        twelve_figure_value = self.grid_square_array[first_two_characters][0] + number_element[0:length_of_number_element//2] + self.grid_square_array[first_two_characters][1] + number_element[length_of_number_element//2:]
 
         return first_two_characters, number_element, twelve_figure_value
 
 
-    def validate(self, value, *args, **kwargs):
-        base_kwargs = dict(kwargs)
-        row_number = base_kwargs.pop("row_number", None)
-        source = base_kwargs.pop("source", None)
-        node = base_kwargs.pop("node", None)
-        nodeid = base_kwargs.pop("nodeid", None)
-        strict = base_kwargs.pop("strict", False)
+    def validate_grid_reference_value(self, value, row_number=None, source=None, **kwargs):
+        """BNG format checks only — no base-class validation. Call after base validate."""
+        errors = []
 
-        # Keep base non-localized-string validation.
-        errors = super(BNGMapReferenceDataType, self).validate(
-            value,
-            row_number=row_number,
-            source=source,
-            node=node,
-            nodeid=nodeid,
-            strict=strict,
-            **base_kwargs,
-        )
-
-        if value is None or errors:
+        if value is None:
             return errors
 
         try:
@@ -181,6 +166,34 @@ class BNGMapReferenceDataType(MapReferenceDataType):
             )
 
         return errors
+
+    def validate(self, value, *args, **kwargs):
+        base_kwargs = dict(kwargs)
+        row_number = base_kwargs.pop("row_number", None)
+        source = base_kwargs.pop("source", None)
+        node = base_kwargs.pop("node", None)
+        nodeid = base_kwargs.pop("nodeid", None)
+        strict = base_kwargs.pop("strict", False)
+
+        # Keep base non-localized-string validation.
+        errors = super(BNGMapReferenceDataType, self).validate(
+            value,
+            row_number=row_number,
+            source=source,
+            node=node,
+            nodeid=nodeid,
+            strict=strict,
+            **base_kwargs,
+        )
+
+        if value is None or errors:
+            return errors
+
+        errors.extend(
+            self.validate_grid_reference_value(value, row_number=row_number, source=source)
+        )
+
+        return errors
     
     
     def convert_to_latlong(self, value):
@@ -202,8 +215,9 @@ class BNGMapReferenceDataType(MapReferenceDataType):
         dt = datetime.now()
 
         uuidForRecord = uuid.uuid4().hex
+        geometry_value = self.convert_to_latlong(nodevalue)
         bng_map_feature = {
-            "geometry": self.convert_to_latlong(nodevalue),
+            "geometry": geometry_value,
             "type": "Feature",
             "id": str(uuidForRecord),
             "properties": {
@@ -220,3 +234,17 @@ class BNGMapReferenceDataType(MapReferenceDataType):
                     "tileid": tile.pk,
                 }
         )
+
+        '''
+        document["points"].append(
+                {
+                    "point": {"lon": centerx, "lat": centery},
+                    "nodegroup_id": tile.nodegroup_id,
+                    "provisional": provisional,
+                }
+            )'''
+
+
+# Self-register this handler for the 'bng_map_reference' grid reference type.
+from arches_map_references.datatypes.map_references import MAP_REFERENCE_HANDLERS  # noqa: E402
+MAP_REFERENCE_HANDLERS[GRID_REFERENCE_OPTION["id"]] = BNGMapReferenceDataType
